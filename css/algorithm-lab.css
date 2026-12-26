@@ -1,0 +1,209 @@
+/**
+ * ORBIT-LINK V3: Algorithm Lab Stylesheet
+ * 
+ * Clean, structured academic workstation layout.
+ * Graph, state table (Key/Parent/Visited), active pseudocode line tracker, complexity bounds.
+ */
+
+.algorithm-lab-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    gap: 16px;
+    padding: 16px 24px;
+}
+
+.lab-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.lab-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.lab-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+    padding-bottom: 6px;
+}
+
+.lab-card-title {
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--accent-cyan);
+    text-transform: uppercase;
+}
+
+/* Compact SVG in Lab Mode */
+.lab-graph-container {
+    min-height: 280px;
+    height: 280px;
+    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.45) 0%, rgba(2, 6, 23, 0.98) 100%);
+    border-radius: 6px;
+    border: 1px solid rgba(56, 189, 248, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+/* State Table */
+.lab-table-wrapper {
+    overflow-x: auto;
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid rgba(56, 189, 248, 0.15);
+    border-radius: 6px;
+    background: rgba(5, 10, 20, 0.6);
+}
+
+.lab-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    text-align: left;
+}
+
+.lab-table th {
+    background: rgba(15, 23, 42, 0.95);
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 7px 12px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+.lab-table td {
+    padding: 7px 12px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.08);
+    color: var(--text-secondary);
+}
+
+.row-current {
+    background: rgba(251, 191, 36, 0.15) !important;
+}
+
+.row-current td {
+    color: var(--text-primary) !important;
+}
+
+.row-updated {
+    background: rgba(217, 119, 6, 0.25) !important;
+}
+
+.row-visited {
+    background: rgba(6, 78, 59, 0.18);
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+.pill-green { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); border: 1px solid var(--accent-green); }
+.pill-grey { background: rgba(100, 116, 139, 0.2); color: var(--text-muted); }
+
+/* Pseudocode Visualizer */
+.pseudocode-box {
+    background: #030713;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 6px;
+    padding: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.pseudocode-line {
+    display: flex;
+    padding: 3px 6px;
+    border-radius: 3px;
+    white-space: pre-wrap;
+}
+
+.line-num {
+    width: 24px;
+    color: var(--text-muted);
+    user-select: none;
+    font-size: 0.72rem;
+    text-align: right;
+    margin-right: 12px;
+}
+
+.line-code {
+    color: #cbd5e1;
+    flex: 1;
+}
+
+.pseudocode-line.active-line {
+    background: rgba(2, 132, 199, 0.4);
+    border-left: 3px solid var(--accent-cyan);
+}
+
+.pseudocode-line.active-line .line-code {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.pseudocode-line.active-line .line-num {
+    color: var(--accent-cyan);
+    font-weight: 700;
+}
+
+/* Complexity Summary */
+.complexity-summary-box {
+    background: rgba(5, 10, 20, 0.6);
+    border: 1px solid rgba(56, 189, 248, 0.15);
+    border-radius: 6px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.complexity-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+}
+
+.complexity-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin-top: 4px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .algorithm-lab-container {
+        grid-template-columns: 1fr;
+    }
+}

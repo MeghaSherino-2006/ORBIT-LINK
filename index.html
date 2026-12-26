@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIT-LINK — Interactive Satellite Network Optimizer (Prim's Algorithm)</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/mission-control.css">
+    <link rel="stylesheet" href="css/algorithm-lab.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <div class="orbit-app">
+        <!-- TOP HEADER -->
+        <header class="top-header">
+            <div class="brand-section">
+                <div class="brand-logo">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#38bdf8" stroke-width="2">
+                        <circle cx="12" cy="12" r="9" stroke-dasharray="2,2"/>
+                        <circle cx="12" cy="12" r="3.5" fill="#38bdf8"/>
+                        <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">ORBIT-LINK</h1>
+                    <div class="brand-subtitle">Satellite Network Optimizer • Prim's Algorithm (DAA)</div>
+                </div>
+            </div>
+
+            <!-- PRIMARY MODE SWITCHER -->
+            <div class="header-center-controls">
+                <div class="mode-tabs">
+                    <button id="btn-mode-mc" class="tab-btn active">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        </svg>
+                        Mission Control
+                    </button>
+                    <button id="btn-mode-lab" class="tab-btn">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>
+                        </svg>
+                        Algorithm Lab
+                    </button>
+                </div>
+
+                <!-- PLAY MODE TOGGLE (MANUAL VS AUTO) -->
+                <div class="playmode-toggle-group">
+                    <button id="btn-playmode-manual" class="playmode-btn active-toggle" title="Participate interactively in Prim's decision making">
+                        🎮 Manual Play
+                    </button>
+                    <button id="btn-playmode-auto" class="playmode-btn" title="Automate Prim's algorithm step-by-step">
+                        ⚡ Auto-Play
+                    </button>
+                </div>
+            </div>
+
+            <!-- TOP ACTIONS & STATUS -->
+            <div class="top-actions">
+                <div id="header-network-status" class="header-status-box">
+                    Network: <span class="status-badge status-ready">IN PROGRESS</span>
+                </div>
+                <button id="btn-toggle-costs" class="hud-btn active" title="Toggle communication cost labels on links">
+                    🏷 Weights
+                </button>
+                <button id="btn-open-theory" class="hud-btn" title="View DAA Algorithm Theory & Proofs">
+                    📖 DAA Theory
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN VIEWPORT -->
+        <main class="main-simulation-viewport">
+
+            <!-- ================= MODE A: MISSION CONTROL ================= -->
+            <div id="mission-control-view" class="mission-control-container">
+                
+                <!-- Main Space Canvas Area (The Visual Hero: 68% Screen Width) -->
+                <div class="orbital-viewport-panel">
+                    
+                    <!-- Mission Selector Strip -->
+                    <div class="mission-nav-strip">
+                        <span class="mission-strip-label">SELECT MISSION:</span>
+                        <button class="mission-selector-btn active-mission-btn" data-mission="1">
+                            01: Connect Constellation
+                        </button>
+                        <button class="mission-selector-btn" data-mission="2">
+                            02: Link Failure
+                        </button>
+                        <button class="mission-selector-btn" data-mission="3">
+                            03: Satellite Failure
+                        </button>
+                    </div>
+
+                    <div class="viewport-tip">
+                        💡 Tip: Click any satellite to select starting node • Click candidate gold links to establish MST
+                    </div>
+
+                    <!-- SVG Canvas -->
+                    <div class="svg-canvas-wrapper" id="mc-svg-container">
+                        <svg id="constellation-svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar: Interactive Mission Gameplay & Decision Panel -->
+                <aside class="mc-sidebar">
+                    
+                    <!-- Mission Objective Card -->
+                    <div class="mc-card mission-briefing-card">
+                        <div class="mission-badge-row">
+                            <span class="mission-badge" id="current-mission-badge">MISSION 01</span>
+                            <span class="text-xs text-muted font-mono">DAA Interactive</span>
+                        </div>
+                        <h2 class="mission-title" id="mission-title-label">ESTABLISH CONSTELLATION NETWORK</h2>
+                        <p class="mission-desc" id="mission-desc-label">
+                            Connect all 8 operational satellites using communication links with minimum possible total cost.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Decision Card (Manual Gameplay) -->
+                    <div class="mc-card interactive-decision-card">
+                        <div class="decision-header">
+                            <h3 class="decision-title">CHOOSE NEXT COMMUNICATION LINK</h3>
+                            <span class="text-xs text-muted font-mono" id="mc-visited-set-text">{ S1 }</span>
+                        </div>
+
+                        <!-- Candidate Edge Options Buttons -->
+                        <div class="candidates-decision-list" id="mc-candidates-decision-list">
+                            <!-- Injected dynamically via app.js -->
+                        </div>
+
+                        <!-- Live Feedback Alert (Success / Educational Error) -->
+                        <div id="mc-decision-feedback" class="decision-feedback-box hidden">
+                            <!-- Injected dynamically via app.js -->
+                        </div>
+
+                        <!-- Next Mission Proceed Button -->
+                        <button id="btn-next-mission" class="btn-proceed-mission hidden">
+                            ▶ Proceed to Next Mission
+                        </button>
+                    </div>
+
+                    <!-- Network Status Metrics -->
+                    <div class="mc-card metrics-card">
+                        <div class="status-metric-grid">
+                            <div class="metric-box">
+                                <span class="metric-label">Active MST Links</span>
+                                <span class="metric-value text-green" id="mc-mst-links">0 / 7</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-label">Total Network Cost</span>
+                                <span class="metric-value text-gold" id="mc-mst-cost">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chronological Algorithm Log -->
+                    <div class="mc-card log-card">
+                        <h3 class="log-card-title">Network Activity Log</h3>
+                        <div class="mission-log-entries" id="mission-log-entries"></div>
+                    </div>
+
+                </aside>
+            </div>
+
+            <!-- ================= MODE B: ALGORITHM LAB ================= -->
+            <div id="algorithm-lab-view" class="algorithm-lab-container hidden">
+                
+                <!-- Left Column: Graph View + Pseudocode -->
+                <div class="lab-col">
+                    <div class="lab-card">
+                        <div class="lab-card-header">
+                            <h2 class="lab-card-title">Constellation Graph</h2>
+                            <span class="text-xs text-muted font-mono">Live SVG Topology</span>
+                        </div>
+                        <div class="lab-graph-container" id="lab-svg-container"></div>
+                    </div>
+
+                    <div class="lab-card">
+                        <div class="lab-card-header">
+                            <h2 class="lab-card-title">Prim's Algorithm Pseudocode</h2>
+                            <span class="text-xs text-muted font-mono">Active Line Tracker</span>
+                        </div>
+                        <div class="pseudocode-box" id="pseudocode-lines-container"></div>
+                    </div>
+                </div>
+
+                <!-- Right Column: State Table + Complexity -->
+                <div class="lab-col">
+                    <!-- Current Vertex and Decision Summary -->
+                    <div class="lab-card">
+                        <div class="lab-card-header">
+                            <h2 class="lab-card-title">Current Algorithm State</h2>
+                            <span class="text-xs text-muted font-mono" id="lab-step-indicator">Step View</span>
+                        </div>
+                        <div class="status-metric-grid">
+                            <div class="metric-box">
+                                <span class="metric-label">Current Vertex (u)</span>
+                                <span class="metric-value text-cyan" id="lab-current-vertex">S1</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-label">Current Total Cost</span>
+                                <span class="metric-value text-gold" id="lab-total-cost">0</span>
+                            </div>
+                            <div class="metric-box" style="grid-column: span 2;">
+                                <span class="metric-label">Last Selected Edge</span>
+                                <div class="metric-value text-green font-mono" style="font-size: 0.95rem;" id="lab-selected-edge">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key / Parent / Visited State Table -->
+                    <div class="lab-card">
+                        <div class="lab-card-header">
+                            <h2 class="lab-card-title">Key[], Parent[], Visited[] State Table</h2>
+                            <span class="text-xs text-muted font-mono">Array Snapshot</span>
+                        </div>
+                        <div class="lab-table-wrapper">
+                            <table class="lab-table">
+                                <thead>
+                                    <tr>
+                                        <th>Satellite (v)</th>
+                                        <th>Key[v] (Cost)</th>
+                                        <th>Parent[v]</th>
+                                        <th>Visited Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-key-parent-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Complexity Summary -->
+                    <div class="lab-card">
+                        <div class="lab-card-header">
+                            <h2 class="lab-card-title">DAA Complexity Bounds</h2>
+                            <span class="text-xs text-muted font-mono">Implementation Analysis</span>
+                        </div>
+                        <div class="complexity-summary-box">
+                            <div class="complexity-line">
+                                <span>Time Complexity:</span>
+                                <strong class="text-gold font-mono">O(V²)</strong>
+                            </div>
+                            <div class="complexity-line">
+                                <span>Space Complexity:</span>
+                                <strong class="text-cyan font-mono">O(V²)</strong>
+                            </div>
+                            <p class="complexity-desc">
+                                In this implementation, finding the unvisited vertex with the minimum key takes \(\mathcal{O}(V)\) across \(V\) iterations. Space \(\mathcal{O}(V^2)\) for adjacency matrix, \(\mathcal{O}(V)\) for key/parent arrays.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- BOTTOM CONTROL DECK -->
+        <footer class="control-deck">
+            <div class="playback-bar">
+                
+                <!-- Primary Step & Action Controls -->
+                <div class="playback-controls">
+                    <button id="btn-step-prev" class="ctrl-btn" title="Previous algorithm step (Left Arrow)">
+                        ◀ Previous Step
+                    </button>
+                    <button id="btn-step-next" class="ctrl-btn btn-primary" title="Advance to next algorithm decision (Right Arrow)">
+                        Next Step ▶
+                    </button>
+                    <button id="btn-reset-sim" class="ctrl-btn" title="Reset mission state">
+                        ↺ Reset
+                    </button>
+                </div>
+
+                <!-- Auto-Play Controls (Visible when Auto-Play mode selected) -->
+                <div id="auto-playback-controls" class="auto-controls-wrapper hidden">
+                    <button id="btn-play-pause" class="ctrl-btn btn-primary" title="Start / Pause Automatic Playback">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+                        Start
+                    </button>
+                    <div class="ctrl-group">
+                        <label for="speed-select">Speed:</label>
+                        <select id="speed-select" class="ctrl-select">
+                            <option value="0.5">0.5x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="2.0">2.0x</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Step Scrubber Slider -->
+                <div class="scrubber-container">
+                    <input type="range" id="step-scrubber" class="scrubber-slider" min="0" max="10" value="0">
+                    <span id="step-counter-label" class="step-label">Step 1 / 1</span>
+                </div>
+
+                <!-- Starting Satellite Selector -->
+                <div class="secondary-controls">
+                    <div class="ctrl-group">
+                        <label for="start-satellite-select">Start Satellite:</label>
+                        <select id="start-satellite-select" class="ctrl-select"></select>
+                    </div>
+                </div>
+
+            </div>
+        </footer>
+    </div>
+
+    <!-- ================= FLOATING HOVER TOOLTIP ================= -->
+    <div id="floating-tooltip" class="floating-tooltip hidden"></div>
+
+    <!-- ================= MODAL: DAA THEORY & PROOFS ================= -->
+    <div id="theory-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">DAA Concept: Prim's Algorithm & MST</h3>
+                <button id="btn-close-theory" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                
+                <div class="theory-box">
+                    <h4 class="font-bold text-cyan mb-1">1. Minimum Spanning Tree (MST) Problem</h4>
+                    <p class="text-sm text-slate-300">
+                        Given a connected, undirected weighted graph \(G = (V, E)\), an MST is an acyclic subgraph connecting all \(|V|\) vertices using exactly \(|V| - 1\) edges with minimum possible total edge weight.
+                    </p>
+                </div>
+
+                <div class="theory-box">
+                    <h4 class="font-bold text-cyan mb-1">2. Prim's Algorithm & The Cut Property</h4>
+                    <p class="text-sm text-slate-300">
+                        Prim's algorithm uses a <strong>Greedy Strategy</strong>. It grows a single tree \(T\) starting from a root vertex. At each step, a cut \((S, V \setminus S)\) divides the vertices in the tree from those outside. By the <strong>Cut Property Theorem</strong>, the minimum-weight edge crossing the cut must belong to the Minimum Spanning Tree.
+                    </p>
+                </div>
+
+                <div class="theory-box">
+                    <h4 class="font-bold text-cyan mb-1">3. Complexity Analysis</h4>
+                    <p class="text-sm text-slate-300">
+                        <strong>Time:</strong> \(\mathcal{O}(V^2)\) for adjacency matrix / simple array implementation.<br>
+                        <strong>Space:</strong> \(\mathcal{O}(V^2)\) for adjacency matrix, \(\mathcal{O}(V)\) for key/parent arrays.
+                    </p>
+                </div>
+
+                <div class="disclaimer-note">
+                    <strong>Academic Note:</strong> Communication cost is a simulated metric representing relative transmission distance, energy requirements, and network infrastructure for weighted graph optimization.
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="ctrl-btn btn-primary" onclick="document.getElementById('theory-modal').classList.add('hidden')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/graph.js"></script>
+    <script src="js/prims.js"></script>
+    <script src="js/visualizer.js"></script>
+    <script src="js/events.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
